@@ -4,7 +4,7 @@ import re
 from collections.abc import Iterable
 from typing import Any
 
-from briefspec.models import CheckpointMode, OutcomeStatus, ValidationResult
+from briefspec.models import STATUS_EMOJI, CheckpointMode, OutcomeStatus, ValidationResult
 from briefspec.work_types import PROFILE_VERSION, type_profile, validate_explanation
 
 OUTCOME_START = "<!-- briefspec:outcome:v1 -->"
@@ -188,6 +188,28 @@ def _validate_evidence(
             )
 
 
+_STATUS_EMOJI_PREFIX = re.compile(r"^([^\x00-\x7f]+?)\s*([A-Za-z]+)$")
+
+
+def _parse_status(raw: object) -> tuple[OutcomeStatus | None, str | None]:
+    """Read ``DONE`` or ``🟢 DONE``. The emoji is optional but must match the status."""
+    value = str(raw or "").strip()
+    emoji = None
+    marked = _STATUS_EMOJI_PREFIX.match(value)
+    if marked:
+        emoji, value = marked.group(1).replace("\ufe0f", ""), marked.group(2)
+    try:
+        status = OutcomeStatus(value.upper())
+    except ValueError:
+        return None, "Status must be DONE, REVIEW, DECIDE, BLOCKED, or FAILED"
+    if emoji is not None and emoji != STATUS_EMOJI[status]:
+        return status, (
+            f"Status emoji {emoji} does not match {status.value}; "
+            f"use {STATUS_EMOJI[status]} or omit it"
+        )
+    return status, None
+
+
 def validate_outcome(text: str) -> ValidationResult:
     region, _ = _bounded_region(text, OUTCOME_START)
     if region is None:
@@ -197,7 +219,7 @@ def validate_outcome(text: str) -> ValidationResult:
     compact = (
         bool(missing)
         and set(missing) <= set(_COMPACT_OPTIONAL_FIELDS)
-        and str(data.get("Status", "")).strip().upper() == OutcomeStatus.DONE.value
+        and _parse_status(data.get("Status"))[0] is OutcomeStatus.DONE
     )
     if compact:
         errors = [error for error in errors if not error.startswith(_MISSING_FIELDS_PREFIX)]
@@ -205,12 +227,11 @@ def validate_outcome(text: str) -> ValidationResult:
             data[name] = "None" if name == "Human action" else ["None"]
         data["Form"] = "compact"
 
-    try:
-        status = OutcomeStatus(str(data.get("Status", "")).strip().upper())
+    status, status_error = _parse_status(data.get("Status"))
+    if status is not None:
         data["Status"] = status.value
-    except ValueError:
-        status = None
-        errors.append("Status must be DONE, REVIEW, DECIDE, BLOCKED, or FAILED")
+    if status_error:
+        errors.append(status_error)
 
     if _empty(data.get("Outcome")):
         errors.append("Outcome must state what is now true")

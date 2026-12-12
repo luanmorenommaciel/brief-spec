@@ -65,6 +65,18 @@ class OutcomeStatus(StrEnum):
     FAILED = "FAILED"
 
 
+# Optional glance marker a brief may put before the status word (``Status: 🟢 DONE``).
+# Green means nothing is left; blue asks for a look; yellow needs a choice; orange is
+# stuck on something external; red did not work. The status word stays authoritative.
+STATUS_EMOJI: dict[OutcomeStatus, str] = {
+    OutcomeStatus.DONE: "🟢",
+    OutcomeStatus.REVIEW: "🔵",
+    OutcomeStatus.DECIDE: "🟡",
+    OutcomeStatus.BLOCKED: "🟠",
+    OutcomeStatus.FAILED: "🔴",
+}
+
+
 class CheckpointMode(StrEnum):
     ORIENT = "orient"
     TEACH = "teach"

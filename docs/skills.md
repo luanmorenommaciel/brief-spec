@@ -86,13 +86,15 @@ Status → Outcome → Human action → Proof → Gaps → Next → Open
 
 ### Five statuses
 
-| Status | Meaning | Constraints |
-| --- | --- | --- |
-| `DONE` | Requested outcome achieved and directly verified | No required action, no unresolved gaps |
-| `REVIEW` | Implementation ready for human inspection | Requires human action |
-| `DECIDE` | A meaningful choice is required | Requires human action and an open decision |
-| `BLOCKED` | External dependency prevents continuation | Requires a gap and a next action |
-| `FAILED` | The attempt did not achieve the requested outcome | Requires a gap and a next action |
+| Status | Marker | Meaning | Constraints |
+| --- | --- | --- | --- |
+| `DONE` | 🟢 | Requested outcome achieved and directly verified | No required action, no unresolved gaps |
+| `REVIEW` | 🔵 | Implementation ready for human inspection | Requires human action |
+| `DECIDE` | 🟡 | A meaningful choice is required | Requires human action and an open decision |
+| `BLOCKED` | 🟠 | External dependency prevents continuation | Requires a gap and a next action |
+| `FAILED` | 🔴 | The attempt did not achieve the requested outcome | Requires a gap and a next action |
+
+The marker is optional (`Status: 🟢 DONE` or `Status: DONE`). It must match the status word.
 
 ### Compact form
 

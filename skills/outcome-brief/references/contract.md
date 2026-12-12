@@ -12,6 +12,22 @@ Choose the strongest status supported by current evidence, not the most optimist
 - `BLOCKED` means the same objective remains active but an external condition prevents progress.
 - `FAILED` means the attempted route did not achieve the objective.
 
+### Glance marker
+
+The status line may carry an optional marker before the word, for readers who scan many briefs:
+
+| Marker | Status |
+| --- | --- |
+| 🟢 | `DONE` |
+| 🔵 | `REVIEW` |
+| 🟡 | `DECIDE` |
+| 🟠 | `BLOCKED` |
+| 🔴 | `FAILED` |
+
+`Status: 🟢 DONE` and `Status: DONE` read the same. The canonical object stores only the word. A
+marker that belongs to another status (`Status: 🔴 DONE`) is invalid, so color can never contradict
+the status.
+
 ## Evidence strength
 
 Prefer, in order:
