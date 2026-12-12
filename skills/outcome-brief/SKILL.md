@@ -18,6 +18,10 @@ response structure. Preserve uncertainty and source references; do not turn form
    - `DECIDE`: a meaningful choice is required.
    - `BLOCKED`: an external dependency prevents continuation.
    - `FAILED`: the attempt did not achieve the requested outcome.
+
+   You may prefix the status with its glance marker so a reader sees it at once:
+   `🟢 DONE`, `🔵 REVIEW`, `🟡 DECIDE`, `🟠 BLOCKED`, `🔴 FAILED`. The word stays
+   authoritative; a marker that does not match the word is invalid.
 2. State what is now true, not the activity performed.
 3. Identify the smallest human action. Use `None` when no action is required.
 4. Cite up to five inspectable proof references. Prefix each with its evidence basis and result:

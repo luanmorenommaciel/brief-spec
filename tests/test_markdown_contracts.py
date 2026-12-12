@@ -273,3 +273,61 @@ def test_kind_detection_is_marker_based(
     assert detect_kind(outcome_text()) == "outcome"
     assert detect_kind(checkpoint_text("orient")) == "checkpoint"
     assert detect_kind("ordinary prose") is None
+
+
+@pytest.mark.parametrize(
+    ("status_line", "expected"),
+    [
+        ("🟢 DONE", "DONE"),
+        ("🟢DONE", "DONE"),
+        ("🟢️ DONE", "DONE"),
+        ("🔵 REVIEW", "REVIEW"),
+        ("🟡 DECIDE", "DECIDE"),
+        ("🟠 BLOCKED", "BLOCKED"),
+        ("🔴 FAILED", "FAILED"),
+    ],
+)
+def test_status_accepts_its_matching_glance_marker(
+    outcome_text: Callable[..., str], status_line: str, expected: str
+) -> None:
+    fields = {
+        "DONE": {},
+        "REVIEW": {"human_action": "Inspect it.", "next_items": ("Review the diff.",)},
+        "DECIDE": {
+            "human_action": "Choose.",
+            "next_items": ("Pick one.",),
+            "open_items": ("Options: A; B — Recommendation: A — Reversible: yes",),
+        },
+        "BLOCKED": {
+            "human_action": "Grant access.",
+            "gaps": ("The host is down.",),
+            "next_items": ("Retry.",),
+        },
+        "FAILED": {"gaps": ("It failed.",), "next_items": ("Inspect the log.",)},
+    }[expected]
+    result = validate_outcome(outcome_text(status=status_line, **fields))
+    assert result.valid, result.errors
+    assert result.data["Status"] == expected
+
+
+@pytest.mark.parametrize("status_line", ["🔴 DONE", "✅ DONE", "🟢 REVIEW"])
+def test_status_rejects_a_mismatched_glance_marker(
+    outcome_text: Callable[..., str], status_line: str
+) -> None:
+    result = validate_outcome(
+        outcome_text(status=status_line, human_action="Inspect it.", next_items=("Look.",))
+    )
+    assert not result.valid
+    assert any("does not match" in error for error in result.errors)
+
+
+def test_compact_form_accepts_a_glance_marker() -> None:
+    text = (
+        "<!-- briefspec:outcome:v1 -->\n## Outcome Brief\n\nStatus: 🟢 DONE\n"
+        "Outcome: The work is complete.\n"
+        "Proof: [direct/pass] `uv run pytest` → 1 passed\n<!-- /briefspec -->\n"
+    )
+    result = validate_outcome(text)
+    assert result.valid, result.errors
+    assert result.data["Status"] == "DONE"
+    assert result.data["Form"] == "compact"

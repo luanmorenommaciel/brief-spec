@@ -7,6 +7,10 @@ This project uses semantic versioning.
 
 ### Added
 
+- An Outcome Brief may prefix its status with a glance marker: `🟢 DONE`, `🔵 REVIEW`,
+  `🟡 DECIDE`, `🟠 BLOCKED`, `🔴 FAILED`. It is optional, the canonical object keeps only the
+  word, and a marker that does not match the word fails validation.
+
 - A core `phone` format for `export` and `bundle` writes `brief.phone.md` with no tables and no
   fences. An Outcome Brief becomes the four-line chat form: `Now`, `You`, `Not yet` (from Gaps),
   and `Done` (who holds Done), with `You: Open {Owner}.` as the redirect form. It is opt-in; the
